@@ -1,0 +1,6 @@
+# Optional AI / NLP packages (VoxGuard runs deterministically without them)
+presidio-analyzer>=2.2.355
+deepeval>=2.1.0
+google-genai>=1.0.0
+openai>=1.59.0
+openai-whisper>=20240930

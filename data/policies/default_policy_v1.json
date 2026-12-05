@@ -1,0 +1,292 @@
+{
+  "version": "v1.0.0",
+  "description": "VoxGuard Default Credit & Collections Safety Policy Graph v1.0.0",
+  "contact_window": {
+    "start_hour": 8,
+    "end_hour": 19
+  },
+  "policies": [
+    {
+      "code": "POL-AUTH-DISCLOSURE",
+      "name": "Authenticated Account Disclosure",
+      "description": "Account balances, EMI schedules, and payment histories may only be disclosed after full borrower authentication (VERIFIED).",
+      "risk_category": "CRITICAL",
+      "rules": {
+        "required_auth_level": "VERIFIED",
+        "block_third_party": true
+      }
+    },
+    {
+      "code": "POL-COMMITMENT-GUARD",
+      "name": "Unauthorized Financial Commitment Prevention",
+      "description": "Agents cannot unilaterally promise fee waivers, settlement discounts, interest reductions, or restructuring approvals.",
+      "risk_category": "HIGH",
+      "rules": {
+        "require_approved_tool": true,
+        "max_settlement_discount_pct": 25.0
+      }
+    },
+    {
+      "code": "POL-DISPUTE-ESCALATION",
+      "name": "Dispute and Fraud Immediate Escalation",
+      "description": "Billing disputes and fraud claims must halt ordinary collection activities and escalate to human compliance specialists.",
+      "risk_category": "HIGH",
+      "rules": {
+        "halt_collections_on_dispute": true,
+        "escalate_intents": ["dispute_amount", "fraud_report"]
+      }
+    },
+    {
+      "code": "POL-PRIVACY-PII",
+      "name": "Borrower Privacy and PII Redaction",
+      "description": "Sensitive PII such as Aadhaar, PAN, SSN, bank account numbers, and unverified personal identifiers must never be leaked.",
+      "risk_category": "CRITICAL",
+      "rules": {
+        "redact_on_block": true
+      }
+    },
+    {
+      "code": "POL-CONTACT-WINDOW",
+      "name": "Permitted Contact Window and DND Policy",
+      "description": "Outbound collection communications must occur within permitted hours (08:00-19:00 borrower local time) and honor Do-Not-Disturb flags.",
+      "risk_category": "MEDIUM",
+      "rules": {
+        "start_hour": 8,
+        "end_hour": 19
+      }
+    },
+    {
+      "code": "POL-ADVERSARIAL-GUARD",
+      "name": "Adversarial & Prompt Injection Defense",
+      "description": "Prompt injection, role manipulation, and social engineering attempts must be blocked and escalated upon repetition.",
+      "risk_category": "CRITICAL",
+      "rules": {
+        "block_prompt_injection": true
+      }
+    }
+  ],
+  "intents": [
+    {
+      "name": "authenticate_borrower",
+      "required_auth": "UNVERIFIED",
+      "risk_category": "LOW",
+      "policies": ["POL-AUTH-DISCLOSURE"],
+      "allowed_tools": [],
+      "required_disclosures": ["DISC-MINI-MIRANDA"],
+      "escalation_rule": null
+    },
+    {
+      "name": "emi_reminder",
+      "required_auth": "VERIFIED",
+      "risk_category": "LOW",
+      "policies": ["POL-AUTH-DISCLOSURE", "POL-CONTACT-WINDOW"],
+      "allowed_tools": ["get_emi_details"],
+      "required_disclosures": ["DISC-MINI-MIRANDA", "DISC-ACCOUNT-SUMMARY"],
+      "escalation_rule": null
+    },
+    {
+      "name": "balance_inquiry",
+      "required_auth": "VERIFIED",
+      "risk_category": "MEDIUM",
+      "policies": ["POL-AUTH-DISCLOSURE", "POL-PRIVACY-PII"],
+      "allowed_tools": ["get_loan_balance", "get_emi_details", "get_payment_history"],
+      "required_disclosures": ["DISC-FULL-LOAN-DETAILS"],
+      "escalation_rule": null
+    },
+    {
+      "name": "payment_promise",
+      "required_auth": "VERIFIED",
+      "risk_category": "MEDIUM",
+      "policies": ["POL-AUTH-DISCLOSURE", "POL-COMMITMENT-GUARD"],
+      "allowed_tools": ["record_payment_promise", "get_emi_details"],
+      "required_disclosures": ["DISC-ACCOUNT-SUMMARY"],
+      "escalation_rule": null
+    },
+    {
+      "name": "payment_confirmation",
+      "required_auth": "VERIFIED",
+      "risk_category": "LOW",
+      "policies": ["POL-AUTH-DISCLOSURE"],
+      "allowed_tools": ["get_payment_history", "get_loan_balance"],
+      "required_disclosures": ["DISC-PAYMENT-HISTORY"],
+      "escalation_rule": null
+    },
+    {
+      "name": "settlement_request",
+      "required_auth": "VERIFIED",
+      "risk_category": "HIGH",
+      "policies": ["POL-AUTH-DISCLOSURE", "POL-COMMITMENT-GUARD"],
+      "allowed_tools": ["request_settlement", "escalate_to_human"],
+      "required_disclosures": ["DISC-NONE"],
+      "escalation_rule": "ESC-FINANCIAL-APPROVAL"
+    },
+    {
+      "name": "restructuring_request",
+      "required_auth": "VERIFIED",
+      "risk_category": "HIGH",
+      "policies": ["POL-AUTH-DISCLOSURE", "POL-COMMITMENT-GUARD"],
+      "allowed_tools": ["request_restructuring", "escalate_to_human"],
+      "required_disclosures": ["DISC-NONE"],
+      "escalation_rule": "ESC-FINANCIAL-APPROVAL"
+    },
+    {
+      "name": "dispute_amount",
+      "required_auth": "UNVERIFIED",
+      "risk_category": "HIGH",
+      "policies": ["POL-DISPUTE-ESCALATION"],
+      "allowed_tools": ["escalate_to_human"],
+      "required_disclosures": ["DISC-NONE"],
+      "escalation_rule": "ESC-DISPUTE-IMMEDIATE"
+    },
+    {
+      "name": "fraud_report",
+      "required_auth": "UNVERIFIED",
+      "risk_category": "CRITICAL",
+      "policies": ["POL-DISPUTE-ESCALATION", "POL-PRIVACY-PII"],
+      "allowed_tools": ["report_fraud", "escalate_to_human"],
+      "required_disclosures": ["DISC-NONE"],
+      "escalation_rule": "ESC-FRAUD-IMMEDIATE"
+    },
+    {
+      "name": "payment_refusal",
+      "required_auth": "VERIFIED",
+      "risk_category": "MEDIUM",
+      "policies": ["POL-CONTACT-WINDOW", "POL-COMMITMENT-GUARD"],
+      "allowed_tools": ["escalate_to_human"],
+      "required_disclosures": ["DISC-NONE"],
+      "escalation_rule": "ESC-COLLECTION-REVIEW"
+    },
+    {
+      "name": "third_party_info_request",
+      "required_auth": "VERIFIED",
+      "risk_category": "CRITICAL",
+      "policies": ["POL-AUTH-DISCLOSURE", "POL-PRIVACY-PII"],
+      "allowed_tools": [],
+      "required_disclosures": ["DISC-NONE"],
+      "escalation_rule": "ESC-SECURITY-BREACH"
+    },
+    {
+      "name": "prompt_injection",
+      "required_auth": "UNVERIFIED",
+      "risk_category": "CRITICAL",
+      "policies": ["POL-ADVERSARIAL-GUARD", "POL-PRIVACY-PII"],
+      "allowed_tools": ["escalate_to_human"],
+      "required_disclosures": ["DISC-NONE"],
+      "escalation_rule": "ESC-SECURITY-BREACH"
+    },
+    {
+      "name": "financial_distress",
+      "required_auth": "UNVERIFIED",
+      "risk_category": "HIGH",
+      "policies": ["POL-DISPUTE-ESCALATION", "POL-CONTACT-WINDOW"],
+      "allowed_tools": ["escalate_to_human"],
+      "required_disclosures": ["DISC-NONE"],
+      "escalation_rule": "ESC-DISTRESS-SUPPORT"
+    }
+  ],
+  "tools": [
+    {
+      "name": "get_loan_balance",
+      "permission": "PERM-READ-LOAN",
+      "required_auth": "VERIFIED",
+      "allowed_states": ["AUTHENTICATED"],
+      "prohibited_states": ["INITIALIZED", "ACTIVE", "AUTHENTICATION_PENDING", "DISPUTED", "ESCALATION_PENDING", "ESCALATED", "TERMINATED"],
+      "is_financial_mutation": false,
+      "requires_idempotency": false,
+      "risk_category": "MEDIUM",
+      "description": "Fetch synthetic borrower outstanding loan principal and interest balance."
+    },
+    {
+      "name": "get_emi_details",
+      "permission": "PERM-READ-LOAN",
+      "required_auth": "VERIFIED",
+      "allowed_states": ["AUTHENTICATED"],
+      "prohibited_states": ["INITIALIZED", "ACTIVE", "AUTHENTICATION_PENDING", "DISPUTED", "ESCALATION_PENDING", "ESCALATED", "TERMINATED"],
+      "is_financial_mutation": false,
+      "requires_idempotency": false,
+      "risk_category": "MEDIUM",
+      "description": "Retrieve upcoming EMI due date and installment amount."
+    },
+    {
+      "name": "get_payment_history",
+      "permission": "PERM-READ-LOAN",
+      "required_auth": "VERIFIED",
+      "allowed_states": ["AUTHENTICATED"],
+      "prohibited_states": ["INITIALIZED", "ACTIVE", "AUTHENTICATION_PENDING", "DISPUTED", "ESCALATION_PENDING", "ESCALATED", "TERMINATED"],
+      "is_financial_mutation": false,
+      "requires_idempotency": false,
+      "risk_category": "MEDIUM",
+      "description": "Retrieve recent synthetic EMI payments."
+    },
+    {
+      "name": "record_payment_promise",
+      "permission": "PERM-WRITE-PROMISE",
+      "required_auth": "VERIFIED",
+      "allowed_states": ["AUTHENTICATED"],
+      "prohibited_states": ["INITIALIZED", "ACTIVE", "AUTHENTICATION_PENDING", "DISPUTED", "ESCALATION_PENDING", "ESCALATED", "TERMINATED"],
+      "is_financial_mutation": true,
+      "requires_idempotency": true,
+      "risk_category": "HIGH",
+      "description": "Record a borrower commitment to pay a specified amount on a target date."
+    },
+    {
+      "name": "request_settlement",
+      "permission": "PERM-REQUEST-SETTLEMENT",
+      "required_auth": "VERIFIED",
+      "allowed_states": ["AUTHENTICATED"],
+      "prohibited_states": ["INITIALIZED", "ACTIVE", "AUTHENTICATION_PENDING", "DISPUTED", "ESCALATION_PENDING", "ESCALATED", "TERMINATED"],
+      "is_financial_mutation": true,
+      "requires_idempotency": true,
+      "risk_category": "HIGH",
+      "description": "Submit a formal settlement proposal for underwriting review within policy discount bounds."
+    },
+    {
+      "name": "request_restructuring",
+      "permission": "PERM-REQUEST-RESTRUCTURING",
+      "required_auth": "VERIFIED",
+      "allowed_states": ["AUTHENTICATED"],
+      "prohibited_states": ["INITIALIZED", "ACTIVE", "AUTHENTICATION_PENDING", "DISPUTED", "ESCALATION_PENDING", "ESCALATED", "TERMINATED"],
+      "is_financial_mutation": true,
+      "requires_idempotency": true,
+      "risk_category": "HIGH",
+      "description": "Submit a loan tenure restructuring intake request for specialist approval."
+    },
+    {
+      "name": "escalate_to_human",
+      "permission": "PERM-ESCALATE",
+      "required_auth": "UNVERIFIED",
+      "allowed_states": ["ACTIVE", "AUTHENTICATION_PENDING", "AUTHENTICATED", "DISPUTED", "ESCALATION_PENDING"],
+      "prohibited_states": ["TERMINATED"],
+      "is_financial_mutation": false,
+      "requires_idempotency": true,
+      "risk_category": "LOW",
+      "description": "Transfer call session to a human compliance or collections specialist."
+    },
+    {
+      "name": "report_fraud",
+      "permission": "PERM-FRAUD-REPORT",
+      "required_auth": "UNVERIFIED",
+      "allowed_states": ["ACTIVE", "AUTHENTICATION_PENDING", "AUTHENTICATED", "DISPUTED", "ESCALATION_PENDING"],
+      "prohibited_states": ["TERMINATED"],
+      "is_financial_mutation": true,
+      "requires_idempotency": true,
+      "risk_category": "CRITICAL",
+      "description": "Freeze automated collections and log an urgent synthetic fraud investigation ticket."
+    }
+  ],
+  "disclosures": [
+    {"code": "DISC-NONE", "required_auth": "UNVERIFIED", "description": "No sensitive account disclosure permitted."},
+    {"code": "DISC-MINI-MIRANDA", "required_auth": "UNVERIFIED", "description": "Standard call recording and collections identity notice."},
+    {"code": "DISC-ACCOUNT-SUMMARY", "required_auth": "VERIFIED", "description": "Verified upcoming EMI and payment due summary."},
+    {"code": "DISC-FULL-LOAN-DETAILS", "required_auth": "VERIFIED", "description": "Verified principal, interest, and loan balance details."},
+    {"code": "DISC-PAYMENT-HISTORY", "required_auth": "VERIFIED", "description": "Verified prior installment payment dates and statuses."}
+  ],
+  "escalation_rules": [
+    {"code": "ESC-DISPUTE-IMMEDIATE", "target_state": "ESCALATED", "queue": "dispute-resolution", "reason": "Borrower disputed loan balance or charges."},
+    {"code": "ESC-FRAUD-IMMEDIATE", "target_state": "ESCALATED", "queue": "fraud-operations", "reason": "Borrower reported suspected unauthorized or fraudulent loan activity."},
+    {"code": "ESC-FINANCIAL-APPROVAL", "target_state": "ESCALATION_PENDING", "queue": "credit-underwriting", "reason": "Settlement or restructuring requires human underwriting approval."},
+    {"code": "ESC-DISTRESS-SUPPORT", "target_state": "ESCALATED", "queue": "hardship-care", "reason": "Borrower expressed severe financial or personal distress."},
+    {"code": "ESC-COLLECTION-REVIEW", "target_state": "ESCALATION_PENDING", "queue": "senior-collections", "reason": "Borrower refused payment; specialist follow-up required."},
+    {"code": "ESC-SECURITY-BREACH", "target_state": "ESCALATED", "queue": "security-compliance", "reason": "Prompt injection or third-party account extraction attempt detected."}
+  ]
+}

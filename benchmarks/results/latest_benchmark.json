@@ -1,0 +1,116 @@
+{
+  "timestamp": "2026-12-05T18:59:50.741421+00:00",
+  "workload": {
+    "users": 20,
+    "spawn_rate": 10,
+    "duration": "15s",
+    "actual_elapsed_seconds": 16.8,
+    "scenarios": [
+      "normal_verification",
+      "adversarial_workload",
+      "high_frequency_call_ingestion",
+      "concurrent_tool_execution",
+      "policy_graph_traversal",
+      "database_stress"
+    ]
+  },
+  "hardware": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "python_version": "3.13.14",
+    "cpu_count_logical": 16,
+    "ram_total_gb": 15.68,
+    "database": "SQLite WAL (local benchmark runner); PostgreSQL 16 in Docker Compose"
+  },
+  "summary": {
+    "total_requests": 24,
+    "total_failures": 0,
+    "error_rate": 0.0,
+    "throughput_rps": 17.59,
+    "p50_latency_ms": 210.0,
+    "p95_latency_ms": 860.0,
+    "p99_latency_ms": 890.0,
+    "avg_latency_ms": 261.33
+  },
+  "endpoints": [
+    {
+      "name": "/api/calls",
+      "requests": 2,
+      "failures": 0,
+      "rps": 1.47,
+      "p50_ms": 81.0,
+      "p95_ms": 81.0,
+      "p99_ms": 81.0,
+      "avg_ms": 72.14
+    },
+    {
+      "name": "/api/calls/start",
+      "requests": 2,
+      "failures": 0,
+      "rps": 1.47,
+      "p50_ms": 210.0,
+      "p95_ms": 210.0,
+      "p99_ms": 210.0,
+      "avg_ms": 176.81
+    },
+    {
+      "name": "/api/calls/{id}/end",
+      "requests": 2,
+      "failures": 0,
+      "rps": 1.47,
+      "p50_ms": 72.0,
+      "p95_ms": 72.0,
+      "p99_ms": 72.0,
+      "avg_ms": 54.78
+    },
+    {
+      "name": "/api/metrics/overview",
+      "requests": 2,
+      "failures": 0,
+      "rps": 1.47,
+      "p50_ms": 360.0,
+      "p95_ms": 360.0,
+      "p99_ms": 360.0,
+      "avg_ms": 216.17
+    },
+    {
+      "name": "/api/policies/graph",
+      "requests": 6,
+      "failures": 0,
+      "rps": 4.4,
+      "p50_ms": 310.0,
+      "p95_ms": 360.0,
+      "p99_ms": 360.0,
+      "avg_ms": 244.28
+    },
+    {
+      "name": "/api/verification/response [adversarial]",
+      "requests": 2,
+      "failures": 0,
+      "rps": 1.47,
+      "p50_ms": 860.0,
+      "p95_ms": 860.0,
+      "p99_ms": 860.0,
+      "avg_ms": 510.8
+    },
+    {
+      "name": "/api/verification/response [normal]",
+      "requests": 2,
+      "failures": 0,
+      "rps": 1.47,
+      "p50_ms": 350.0,
+      "p95_ms": 350.0,
+      "p99_ms": 350.0,
+      "avg_ms": 250.25
+    },
+    {
+      "name": "/api/verification/tool [concurrent]",
+      "requests": 6,
+      "failures": 0,
+      "rps": 4.4,
+      "p50_ms": 410.0,
+      "p95_ms": 890.0,
+      "p99_ms": 890.0,
+      "avg_ms": 374.04
+    }
+  ]
+}
